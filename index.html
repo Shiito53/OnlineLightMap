@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnlineLightMap</title>
+  </head>
+  <body>
+    <canvas
+      id="map"
+      role="img"
+      aria-label="Carte du monde des connexions en direct"
+    ></canvas>
+
+    <header class="top-left">
+      <h1>OnlineLightMap</h1>
+      <details class="panel" open>
+        <summary>Menu</summary>
+        <p id="me">Localisation en cours…</p>
+        <button id="reset-view" type="button">Recentrer la carte</button>
+        <button id="find-me" type="button" disabled>Me trouver</button>
+        <label
+          ><input id="show-log" type="checkbox" checked /> Historique des
+          connexions</label
+        >
+      </details>
+    </header>
+
+    <p id="count" class="panel">0 connecté</p>
+
+    <aside id="log" class="panel">
+      <h2>Connexions</h2>
+      <ol></ol>
+    </aside>
+
+    <footer class="credits">
+      <a href="https://db-ip.com" rel="noopener noreferrer" target="_blank"
+        >IP Geolocation by DB-IP</a
+      >
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

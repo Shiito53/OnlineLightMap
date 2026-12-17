@@ -1,0 +1,161 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #04060b;
+  color: #9fdcf0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+#map {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  cursor: grab;
+  touch-action: none; /* le navigateur ne fait pas défiler la page pendant un glisser au doigt */
+}
+
+#map:active {
+  cursor: grabbing;
+}
+
+/* Panneaux posés sur la carte, dans le même style néon que les contours. */
+.panel {
+  background: rgba(4, 10, 18, 0.8);
+  border: 1px solid #1d5a72;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(42, 176, 224, 0.25);
+}
+
+.top-left {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  color: #c8f3ff;
+  text-shadow:
+    0 0 6px #2ab0e0,
+    0 0 16px #2ab0e0;
+}
+
+details {
+  padding: 6px 10px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+#me {
+  margin: 0;
+  max-width: 220px;
+  color: #c8f3ff;
+}
+
+details[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #1d5a72;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+button:hover:not(:disabled) {
+  border-color: #2ab0e0;
+  box-shadow: 0 0 8px rgba(42, 176, 224, 0.5);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#count {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 12px;
+}
+
+#log {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 230px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 8px 10px;
+}
+
+#log[hidden] {
+  display: none;
+}
+
+#log h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #c8f3ff;
+}
+
+#log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#log li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* Mention exigée par la licence de la base de géolocalisation (CC BY 4.0). */
+.credits {
+  position: fixed;
+  bottom: 6px;
+  left: 10px;
+  font-size: 11px;
+}
+
+.credits a {
+  color: #4f8ea5;
+}
+
+@media (max-width: 600px) {
+  #log {
+    top: auto;
+    bottom: 12px;
+    max-height: 30vh;
+  }
+}

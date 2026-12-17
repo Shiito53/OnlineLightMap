@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+data/
+*.mmdb
+
+# Secrets et réglages personnels
+.env
+.env.*
+!.env.example
+*.local
+.claude/settings.local.json
+
+# Système
+.DS_Store
+Thumbs.db

@@ -1,0 +1,14 @@
+# Tout tourne dans le conteneur : rien à installer sur Windows à part Docker.
+services:
+  web:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules # les dépendances restent dans Docker, pas sur le disque Windows
+    ports:
+      - '127.0.0.1:5173:5173' # accessible seulement depuis ce PC
+    command: sh -c "npm install && (npm run server:sim & npm run dev -- --host 0.0.0.0)"
+
+volumes:
+  node_modules:
