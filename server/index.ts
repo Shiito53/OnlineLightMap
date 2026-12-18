@@ -35,6 +35,7 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'no-referrer',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Strict-Transport-Security': 'max-age=31536000', // ignoré par les navigateurs tant que le site est en HTTP
 };
 
 const clients = new Set<ServerResponse>();
@@ -133,10 +134,30 @@ function send(res: ServerResponse, message: string) {
   else res.write(message);
 }
 
+// Un abonné IPv6 reçoit tout un /64 : les limites s'appliquent au préfixe, sinon il les contourne en changeant d'adresse.
+function limitKey(ip: string) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip
+    .split('::')
+    .map((part) => (part ? part.split(':') : []));
+  const groups = tail
+    ? [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail]
+    : head;
+  return groups
+    .slice(0, 4)
+    .map((g) => parseInt(g, 16))
+    .join(':');
+}
+console.assert(
+  limitKey('2001:DB8::1') === limitKey('2001:db8:0:0:abcd::2'),
+  'limitKey',
+);
+
 function openStream(req: IncomingMessage, res: ServerResponse) {
   const ip = clientIp(req);
-  const open = openPerIp.get(ip) ?? 0;
-  const recent = newPerIp.get(ip) ?? 0;
+  const key = limitKey(ip);
+  const open = openPerIp.get(key) ?? 0;
+  const recent = newPerIp.get(key) ?? 0;
   if (
     clients.size >= MAX_CLIENTS ||
     open >= MAX_PER_IP ||
@@ -144,8 +165,8 @@ function openStream(req: IncomingMessage, res: ServerResponse) {
   ) {
     return res.writeHead(429, { 'Retry-After': '60' }).end();
   }
-  openPerIp.set(ip, open + 1);
-  newPerIp.set(ip, recent + 1);
+  openPerIp.set(key, open + 1);
+  newPerIp.set(key, recent + 1);
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
@@ -170,9 +191,9 @@ function openStream(req: IncomingMessage, res: ServerResponse) {
 
   req.on('close', () => {
     clients.delete(res);
-    const left = openPerIp.get(ip)! - 1;
-    if (left) openPerIp.set(ip, left);
-    else openPerIp.delete(ip);
+    const left = openPerIp.get(key)! - 1;
+    if (left) openPerIp.set(key, left);
+    else openPerIp.delete(key);
     if (id !== undefined) disconnect(id);
   });
 }
@@ -210,7 +231,8 @@ createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD')
     return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
   const path = (req.url ?? '/').split('?')[0];
-  if (path === '/events') openStream(req, res);
+  if (path === '/events' && req.method === 'GET')
+    openStream(req, res); // un HEAD ouvrirait un flux pour rien
   else serveFile(req, res, path);
 }).listen(PORT, () =>
   console.log(
